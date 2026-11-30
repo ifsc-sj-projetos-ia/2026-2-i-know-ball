@@ -84,5 +84,22 @@ def salvar(prev):
     novas.to_csv(CSV_PREVISOES, index=False)
 
 
+def conferir(previsoes, bruto):
+    """Junta cada previsão com o resultado real. Jogos ainda sem resultado ficam de fora."""
+    # Resultado pela linha do mandante no CSV bruto: funciona até para quadra neutra (que o montar_jogos descarta).
+    res = bruto.rename(columns={"GAME_ID": "id_jogo", "TEAM_ABBREVIATION": "mandante"})
+    res = res.assign(mandante_venceu=(res["WL"] == "W").astype(int))
+    jogo = previsoes.merge(res[["id_jogo", "mandante", "mandante_venceu"]], on=["id_jogo", "mandante"])
+    jogo["vencedor"] = jogo["mandante"].where(jogo["mandante_venceu"] == 1, jogo["visitante"])
+    jogo["acertou"] = jogo["favorito"] == jogo["vencedor"]
+    return jogo
+
+
+def carregar_conferencia():
+    previsoes = pd.read_csv(CSV_PREVISOES, dtype={"id_jogo": str})
+    bruto = pd.read_csv(dados.CSV_JOGOS, dtype={"GAME_ID": str})
+    return conferir(previsoes, bruto), len(previsoes)
+
+
 def amanha():
     return date.today() + timedelta(days=1)

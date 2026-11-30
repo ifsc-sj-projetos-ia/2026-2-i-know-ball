@@ -61,7 +61,7 @@ def avaliar(y, prob):
     return {
         "acerto": accuracy_score(y, prob > 0.5),
         "brier": brier_score_loss(y, prob),  # 0,25 = chutar 50% em tudo; menor é melhor
-        "log_loss": log_loss(y, prob),  # pune caro a confiança errada
+        "log_loss": log_loss(y, prob, labels=[0, 1]),  # pune caro a confiança errada
     }
 
 

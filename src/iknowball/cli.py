@@ -96,6 +96,27 @@ def cmd_prever(args):
     print(f"Previsão guardada em {previsao.CSV_PREVISOES.relative_to(dados.RAIZ)}")
 
 
+def cmd_conferir(args):
+    if not args.sem_atualizar:
+        dados.atualizar()
+    jogo, total = previsao.carregar_conferencia()
+    if jogo.empty:
+        print("Nenhuma previsão com resultado ainda.")
+        return
+
+    for dia, grupo in jogo.groupby("data_jogo"):
+        print(f"\n{dia}:")
+        for p in grupo.itertuples():
+            marca = "acertou" if p.acertou else "ZEBRA  " if p.prob_favorito >= 0.65 else "errou  "
+            print(f"  {marca}  {p.visitante} @ {p.mandante}:  favorito {p.favorito} {p.prob_favorito:.0%}, venceu {p.vencedor}")
+
+    m = modelo.avaliar(jogo["mandante_venceu"], jogo["prob_m"])
+    print(f"\n{len(jogo)} jogos conferidos ({total - len(jogo)} aguardando resultado)")
+    print(f"Acerto {m['acerto']:.1%} | Brier {m['brier']:.3f} | log loss {m['log_loss']:.3f}")
+    print(f"Favoritos: esperado {jogo['prob_favorito'].sum():.1f} vitórias, vieram {jogo['acertou'].sum()}")
+    print("Referência na validação 2024-25: acerto 67,4%, log loss 0,604. Com poucos jogos o número ainda balança muito.")
+
+
 def main():
     parser = argparse.ArgumentParser(prog="iknowball", description="Previsão de jogos da NBA")
     sub = parser.add_subparsers(required=True, metavar="comando")
@@ -107,6 +128,9 @@ def main():
     p = sub.add_parser("prever", help="prevê os jogos de um dia (padrão: amanhã) e guarda a previsão")
     p.add_argument("--data", help="AAAA-MM-DD")
     p.set_defaults(func=cmd_prever)
+    c = sub.add_parser("conferir", help="compara as previsões guardadas com os resultados reais")
+    c.add_argument("--sem-atualizar", action="store_true", help="não baixa os jogos de novo")
+    c.set_defaults(func=cmd_conferir)
     args = parser.parse_args()
     args.func(args)
 

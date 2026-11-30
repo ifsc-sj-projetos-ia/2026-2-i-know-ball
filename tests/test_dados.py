@@ -59,3 +59,18 @@ def test_janela_nao_inclui_o_proprio_jogo():
     jan = calcular_janelas(montar_jogos(bruto))
     assert pd.isna(jan.iloc[0].saldo10_m)  # antes do 1º jogo não há passado
     assert jan.iloc[1].saldo10_m == 20  # no 2º jogo só entra o +20 do 1º, não o -10 do próprio jogo
+
+
+def test_conferir_pega_vencedor_e_ignora_jogo_sem_resultado():
+    from iknowball.previsao import conferir
+    previsoes = pd.DataFrame({
+        "id_jogo": ["1", "2"], "data_jogo": ["2026-11-24"] * 2, "mandante": ["ORL", "WAS"], "visitante": ["DET", "BOS"],
+        "prob_m": [0.37, 0.19], "favorito": ["DET", "BOS"], "prob_favorito": [0.63, 0.81],
+    })
+    bruto = pd.DataFrame([
+        _linha("1", "ORL", "ORL vs. DET", "W", 110),
+        _linha("1", "DET", "DET @ ORL", "L", 100),
+    ])
+    jogo = conferir(previsoes, bruto)
+    assert len(jogo) == 1
+    assert (jogo.iloc[0].vencedor, jogo.iloc[0].acertou) == ("ORL", False)
