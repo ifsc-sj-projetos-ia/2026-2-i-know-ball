@@ -75,6 +75,14 @@ def cmd_ablation(_args):
     print("\nΔ positivo = piorou sem o grupo (ele ajudava). Perto de zero = não faz falta.")
 
 
+def cmd_grade_elo(_args):
+    print("Log loss do Elo puro (menor é melhor):")
+    print(f"{'mando':>6} {'K':>3} {'treino':>8} {'validação':>10}")
+    for g in modelo.grade_elo(dados.carregar_jogos()):
+        atual = "  <- atual" if (g["mando"], g["k"]) == (features.ELO_MANDO, features.ELO_K) else ""
+        print(f"{g['mando']:>6} {g['k']:>3} {g['treino']:>8.4f} {g['validacao']:>10.4f}{atual}")
+
+
 def cmd_prever(args):
     dia = date.fromisoformat(args.data) if args.data else previsao.amanha()
     dados.atualizar()
@@ -125,6 +133,7 @@ def main():
     sub.add_parser("elo", help="calcula o Elo, mede o acerto por temporada e mostra o ranking atual").set_defaults(func=cmd_elo)
     sub.add_parser("treinar", help="treina a logística e compara com os baselines na validação").set_defaults(func=cmd_treinar)
     sub.add_parser("ablation", help="tira um grupo de features por vez e mede o impacto").set_defaults(func=cmd_ablation)
+    sub.add_parser("grade-elo", help="testa combinações de mando e K do Elo").set_defaults(func=cmd_grade_elo)
     p = sub.add_parser("prever", help="prevê os jogos de um dia (padrão: amanhã) e guarda a previsão")
     p.add_argument("--data", help="AAAA-MM-DD")
     p.set_defaults(func=cmd_prever)

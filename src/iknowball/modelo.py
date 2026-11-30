@@ -5,7 +5,7 @@ from sklearn.metrics import accuracy_score, brier_score_loss, log_loss
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from iknowball.features import COLUNAS_CANDIDATAS, COLUNAS_MODELO
+from iknowball.features import COLUNAS_CANDIDATAS, COLUNAS_MODELO, calcular_elo
 
 SEMENTE = 42
 
@@ -54,6 +54,21 @@ def ablation(treino, val):
         resultados[f"8 sem {nome}"] = medir([c for c in COLUNAS_CANDIDATAS if c not in cols])
     resultados.update({nome: medir(cols) for nome, cols in EXPERIMENTOS.items()})
     return resultados
+
+
+def grade_elo(jogos, mandos=(0, 25, 50, 75, 100), ks=(15, 20, 25)):
+    """Mede o Elo puro (sem logística) para cada combinação de mando e K, no treino e na validação."""
+    linhas = []
+    for mando in mandos:
+        for k in ks:
+            elo, _ = calcular_elo(jogos, k, mando)
+            tab = jogos.join(elo)
+            linha = {"mando": mando, "k": k}
+            for nome, temps in (("treino", TREINO), ("validacao", VALIDACAO)):
+                parte = tab[tab["temporada"].isin(temps)]
+                linha[nome] = avaliar(parte["mandante_venceu"], parte["prob_elo_m"])["log_loss"]
+            linhas.append(linha)
+    return linhas
 
 
 def avaliar(y, prob):

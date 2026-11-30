@@ -1,10 +1,10 @@
 """Features calculadas só com o que se sabe ANTES de cada jogo (sem vazamento)."""
 import pandas as pd
 
-# Valores de partida do Elo de NBA do FiveThirtyEight. Ajustar é etapa de experimento.
+# Elo de NBA do FiveThirtyEight, com o mando ajustado pela grade (cmd grade-elo).
 ELO_INICIAL = 1500
 ELO_K = 20  # quanto um jogo mexe na nota
-ELO_MANDO = 100  # bônus de nota do mandante (~64% de chance entre times iguais)
+ELO_MANDO = 50  # bônus do mandante (~57% entre iguais). O 538 usava 100 (64%), alto para a NBA de hoje (ver `grade-elo`)
 ELO_REVERSAO = 0.25  # na virada de temporada, a nota anda 25% de volta para a média
 
 
@@ -18,7 +18,7 @@ def _multiplicador_saldo(saldo, diferenca_vencedor):
     return (abs(saldo) + 3) ** 0.8 / (7.5 + 0.006 * diferenca_vencedor)
 
 
-def calcular_elo(jogos):
+def calcular_elo(jogos, k=ELO_K, mando=ELO_MANDO):
     """Percorre os jogos em ordem de data e devolve, para cada um, o Elo de cada time ANTES do jogo."""
     notas = {}
     temporada_anterior = None
@@ -33,15 +33,15 @@ def calcular_elo(jogos):
         elo_v = notas.get(jogo.visitante, ELO_INICIAL)
         linhas.append((elo_m, elo_v))  # guardado ANTES de atualizar: é o que se sabia na véspera
 
-        diferenca = elo_m + ELO_MANDO - elo_v
+        diferenca = elo_m + mando - elo_v
         esperado = prob_elo(diferenca)
         diferenca_vencedor = diferenca if jogo.mandante_venceu else -diferenca
-        ajuste = ELO_K * _multiplicador_saldo(jogo.saldo, diferenca_vencedor) * (jogo.mandante_venceu - esperado)
+        ajuste = k * _multiplicador_saldo(jogo.saldo, diferenca_vencedor) * (jogo.mandante_venceu - esperado)
         notas[jogo.mandante] = elo_m + ajuste
         notas[jogo.visitante] = elo_v - ajuste
 
     elo = pd.DataFrame(linhas, columns=["elo_m", "elo_v"], index=jogos.index)
-    elo["prob_elo_m"] = prob_elo(elo["elo_m"] + ELO_MANDO - elo["elo_v"])
+    elo["prob_elo_m"] = prob_elo(elo["elo_m"] + mando - elo["elo_v"])
     return elo, notas
 
 
