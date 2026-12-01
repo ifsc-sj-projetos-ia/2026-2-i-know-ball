@@ -193,7 +193,7 @@ def cmd_conferir(args):
     print(f"\n{len(jogo)} jogos conferidos ({total - len(jogo)} aguardando resultado)")
     print(f"Acerto {m['acerto']:.1%} | Brier {m['brier']:.3f} | log loss {m['log_loss']:.3f}")
     print(f"Favoritos: esperado {jogo['prob_favorito'].sum():.1f} vitórias, vieram {jogo['acertou'].sum()}")
-    print("Referência na validação 2024-25: acerto 67,4%, log loss 0,604. Com poucos jogos o número ainda balança muito.")
+    print("Referência no teste 2025-26: acerto 68,5%, log loss 0,596. Com poucos jogos o número ainda balança muito.")
 
 
 def main():
