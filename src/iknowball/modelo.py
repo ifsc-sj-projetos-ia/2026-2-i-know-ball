@@ -1,5 +1,6 @@
 """Divisão temporal, treino e avaliação dos modelos."""
 import numpy as np
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, brier_score_loss, log_loss
 from sklearn.pipeline import make_pipeline
@@ -26,6 +27,40 @@ def treinar_logistica(treino, colunas=COLUNAS_MODELO):
     modelo = make_pipeline(StandardScaler(), LogisticRegression(random_state=SEMENTE))
     modelo.fit(treino[colunas], treino["mandante_venceu"])
     return modelo
+
+
+def treinar_gbm(treino, colunas=COLUNAS_CANDIDATAS, taxa=0.1, profundidade=2):
+    # Árvores não precisam de padronização e lidam bem com features redundantes, por isso recebe as 8.
+    # early_stopping separa 10% do treino e para de criar árvores quando esse pedaço para de melhorar.
+    modelo = HistGradientBoostingClassifier(learning_rate=taxa, max_depth=profundidade, max_iter=500,
+                                            early_stopping=True, random_state=SEMENTE)
+    modelo.fit(treino[colunas], treino["mandante_venceu"])
+    return modelo
+
+
+def grade_gbm(treino, val, taxas=(0.02, 0.05, 0.1), profundidades=(2, 3, 5)):
+    """Testa combinações de hiperparâmetros do GBM, com 4 e com 8 features, medindo na validação."""
+    linhas = []
+    for nome, colunas in (("4", COLUNAS_MODELO), ("8", COLUNAS_CANDIDATAS)):
+        for taxa in taxas:
+            for prof in profundidades:
+                gbm = treinar_gbm(treino, colunas, taxa, prof)
+                m = avaliar(val["mandante_venceu"], gbm.predict_proba(val[colunas])[:, 1])
+                linhas.append({"features": nome, "taxa": taxa, "profundidade": prof, "arvores": gbm.n_iter_, **m})
+    return sorted(linhas, key=lambda l: l["log_loss"])
+
+
+def calibracao(y, prob, faixas=(0.5, 0.6, 0.7, 0.8, 1.0)):
+    """Agrupa pela confiança no favorito e compara a chance prevista com a frequência real de vitória."""
+    prob = np.asarray(prob)
+    fav = np.maximum(prob, 1 - prob)
+    acertou = (prob > 0.5) == np.asarray(y).astype(bool)
+    linhas = []
+    for ini, fim in zip(faixas, faixas[1:]):
+        sel = (fav >= ini) & (fav < fim) if fim < 1 else fav >= ini
+        linhas.append({"faixa": f"{ini:.0%}-{fim:.0%}", "jogos": int(sel.sum()),
+                       "previsto": fav[sel].mean(), "real": acertou[sel].mean()})
+    return linhas
 
 
 GRUPOS = {

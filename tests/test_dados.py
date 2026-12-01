@@ -74,3 +74,10 @@ def test_conferir_pega_vencedor_e_ignora_jogo_sem_resultado():
     jogo = conferir(previsoes, bruto)
     assert len(jogo) == 1
     assert (jogo.iloc[0].vencedor, jogo.iloc[0].acertou) == ("ORL", False)
+
+
+def test_calibracao_olha_pelo_lado_do_favorito():
+    from iknowball.modelo import calibracao
+    # 0,3 para o mandante = 70% para o visitante; o visitante venceu (y=0), então o favorito acertou.
+    faixas = calibracao([0, 1], [0.3, 0.75])
+    assert faixas[2] == {"faixa": "70%-80%", "jogos": 2, "previsto": 0.725, "real": 1.0}

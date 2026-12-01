@@ -2,6 +2,8 @@
 import argparse
 from datetime import date
 
+import pandas as pd
+
 from iknowball import dados, features, modelo, previsao
 
 
@@ -75,6 +77,75 @@ def cmd_ablation(_args):
     print("\nΔ positivo = piorou sem o grupo (ele ajudava). Perto de zero = não faz falta.")
 
 
+def _imprimir_metricas(titulo, y, candidatos):
+    print(f"{titulo:<22} {'acerto':>7} {'brier':>7} {'log_loss':>9}")
+    for nome, prob in candidatos.items():
+        m = modelo.avaliar(y, prob)
+        print(f"{nome:<22} {m['acerto']:>7.1%} {m['brier']:>7.3f} {m['log_loss']:>9.4f}")
+
+
+def _imprimir_erros(parte, prob):
+    y = parte["mandante_venceu"]
+    print("\nCalibração (quando o modelo diz X%, o favorito vence X% das vezes?):")
+    print(f"  {'confiança':<10} {'jogos':>6} {'previsto':>9} {'real':>6}")
+    for c in modelo.calibracao(y, prob):
+        print(f"  {c['faixa']:<10} {c['jogos']:>6} {c['previsto']:>9.1%} {c['real']:>6.1%}")
+
+    acertou = (prob > 0.5) == y.astype(bool)
+    print("\nAcerto por mês da temporada:")
+    for mes, a in acertou.groupby(parte["data"].dt.to_period("M")).agg(["mean", "size"]).iterrows():
+        print(f"  {mes}  {a['mean']:.1%}  ({a['size']:.0f} jogos)")
+
+    b2b = parte["b2b_m"] + parte["b2b_v"] > 0
+    print(f"\nCom algum time em back-to-back: {acertou[b2b].mean():.1%} ({b2b.sum()} jogos) | "
+          f"sem: {acertou[~b2b].mean():.1%} ({(~b2b).sum()} jogos)")
+
+
+def cmd_comparar(_args):
+    partes = modelo.dividir(features.montar_tabela(dados.carregar_jogos()))
+    treino, val = partes["treino"], partes["validacao"]
+
+    print("Grade do gradient boosting (5 melhores, ordenado por log loss na validação):")
+    print(f"  {'features':>8} {'taxa':>5} {'prof':>4} {'árvores':>7} {'acerto':>7} {'log_loss':>9}")
+    grade = modelo.grade_gbm(treino, val)
+    for g in grade[:5]:
+        print(f"  {g['features']:>8} {g['taxa']:>5} {g['profundidade']:>4} {g['arvores']:>7} {g['acerto']:>7.1%} {g['log_loss']:>9.4f}")
+
+    melhor = grade[0]
+    colunas_gbm = features.COLUNAS_MODELO if melhor["features"] == "4" else features.COLUNAS_CANDIDATAS
+    gbm = modelo.treinar_gbm(treino, colunas_gbm, melhor["taxa"], melhor["profundidade"])
+    reg = modelo.treinar_logistica(treino)
+    prob_reg = reg.predict_proba(val[features.COLUNAS_MODELO])[:, 1]
+    print()
+    _imprimir_metricas("na validação 2024-25", val["mandante_venceu"], {
+        "mandante sempre": [treino["mandante_venceu"].mean()] * len(val),
+        "Elo puro": val["prob_elo_m"],
+        "logística (4)": prob_reg,
+        f"GBM ({melhor['features']})": gbm.predict_proba(val[colunas_gbm])[:, 1],
+    })
+    print("\nAnálise de erros da logística na validação:")
+    _imprimir_erros(val, prob_reg)
+
+
+def cmd_teste(_args):
+    # Escolhas já feitas na validação (logística com 4 features). Aqui só se mede, nada se ajusta.
+    # Treina com treino + validação: a validação já cumpriu o papel dela e são mais jogos para aprender.
+    partes = modelo.dividir(features.montar_tabela(dados.carregar_jogos()))
+    treino = pd.concat([partes["treino"], partes["validacao"]])
+    teste = partes["teste"]
+    reg = modelo.treinar_logistica(treino)
+    gbm = modelo.treinar_gbm(treino)
+    prob_reg = reg.predict_proba(teste[features.COLUNAS_MODELO])[:, 1]
+    print(f"treino 2015-16 a 2024-25: {len(treino)} jogos | teste 2025-26: {len(teste)} jogos\n")
+    _imprimir_metricas("no teste 2025-26", teste["mandante_venceu"], {
+        "mandante sempre": [treino["mandante_venceu"].mean()] * len(teste),
+        "Elo puro": teste["prob_elo_m"],
+        "logística (escolhida)": prob_reg,
+        "GBM (8)": gbm.predict_proba(teste[features.COLUNAS_CANDIDATAS])[:, 1],
+    })
+    _imprimir_erros(teste, prob_reg)
+
+
 def cmd_grade_elo(_args):
     print("Log loss do Elo puro (menor é melhor):")
     print(f"{'mando':>6} {'K':>3} {'treino':>8} {'validação':>10}")
@@ -133,6 +204,8 @@ def main():
     sub.add_parser("elo", help="calcula o Elo, mede o acerto por temporada e mostra o ranking atual").set_defaults(func=cmd_elo)
     sub.add_parser("treinar", help="treina a logística e compara com os baselines na validação").set_defaults(func=cmd_treinar)
     sub.add_parser("ablation", help="tira um grupo de features por vez e mede o impacto").set_defaults(func=cmd_ablation)
+    sub.add_parser("comparar", help="logística x gradient boosting e análise de erros na validação").set_defaults(func=cmd_comparar)
+    sub.add_parser("teste", help="nota final no teste 2025-26 (rodar uma vez, sem ajustar nada depois)").set_defaults(func=cmd_teste)
     sub.add_parser("grade-elo", help="testa combinações de mando e K do Elo").set_defaults(func=cmd_grade_elo)
     p = sub.add_parser("prever", help="prevê os jogos de um dia (padrão: amanhã) e guarda a previsão")
     p.add_argument("--data", help="AAAA-MM-DD")
