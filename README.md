@@ -2,6 +2,8 @@
 
 Previsão do vencedor de jogos da NBA, com probabilidade, a partir de 12 temporadas de dados. O modelo acerta **68,5%** dos jogos da temporada 2025-26 (teste), contra 55,4% de "o mandante sempre vence", e as probabilidades são calibradas: quando ele diz 75%, o favorito vence perto de 75% das vezes.
 
+Com essas probabilidades, uma **simulação de Monte Carlo** joga o resto da temporada e os playoffs 10 mil vezes para estimar a chance de título de cada time. Tudo pode ser perguntado em linguagem natural a um **bot no Telegram** ([Hermes Agent](https://github.com/NousResearch/hermes-agent)): "quem ganha hoje?" ou "quem é o favorito ao título?".
+
 Projeto final da disciplina de Introdução à Ciência de Dados (ADS, IFSC São José, 2026.2).
 
 [![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ifsc-sj-projetos-ia/2026-2-i-know-ball/blob/main/notebooks/iknowball.ipynb)
@@ -11,12 +13,14 @@ Projeto final da disciplina de Introdução à Ciência de Dados (ADS, IFSC São
 1. [Problema e motivação](#problema-e-motivação)
 2. [Dados](#dados)
 3. [Modelo e resultados](#modelo-e-resultados)
-4. [Como executar](#como-executar)
-5. [Estrutura do repositório](#estrutura-do-repositório)
-6. [Limitações e próximos passos](#limitações-e-próximos-passos)
-7. [Licença](#licença)
+4. [Simulação do título](#simulação-do-título)
+5. [Bot no Telegram](#bot-no-telegram)
+6. [Como executar](#como-executar)
+7. [Estrutura do repositório](#estrutura-do-repositório)
+8. [Limitações e próximos passos](#limitações-e-próximos-passos)
+9. [Licença](#licença)
 
-Relatório curto (escopo, requisitos e análise ética): [RELATORIO.md](RELATORIO.md).
+Relatório curto (escopo, requisitos e análise ética): [RELATORIO.md](RELATORIO.md). Slides da apresentação: [docs/apresentacao.pdf](docs/apresentacao.pdf) (fonte em `docs/slides.html`).
 
 ## Problema e motivação
 
@@ -129,9 +133,75 @@ Modelo treinado com 2015-16 a 2024-25 e medido uma vez em 2025-26, sem ajuste po
 - **Fim da temporada é o mais fácil** (março e abril, 79-82%): times fora da briga pelos playoffs poupam jogadores, e o favorito fica claro.
 - **Back-to-back** derruba o acerto de 69,6% para 66,0%: cansaço deixa o jogo mais imprevisível.
 
+### Experimento: prever o saldo de pontos
+
+Uma **regressão linear** com as mesmas 4 features prevê o saldo (pontos do mandante menos os do visitante). O saldo vira probabilidade supondo erro normal: P(vitória) = Φ(saldo / σ), com σ = 13,2 pontos (desvio do erro no treino). `iknowball saldo`, na validação 2024-25:
+
+| | Resultado |
+|---|---|
+| erro médio do saldo, chutando a média | 12,6 pontos |
+| erro médio do saldo, regressão | 10,9 pontos |
+| log loss: logística / saldo -> Φ | 0,6041 / 0,6043 |
+
+Os dois caminhos dão a mesma qualidade de probabilidade, então a logística continua como modelo principal e a regressão entra só para dizer **"por quantos pontos"** no `prever`. Pesos legíveis: jogar em casa vale +2,0 pontos entre times iguais, e jogar no dia seguinte custa ~2 pontos.
+
 ### Ao vivo: temporada 2026-27
 
-`iknowball prever` grava as previsões em `data/previsoes.csv` **antes** dos jogos, e o horário do commit no GitHub serve de prova. `iknowball conferir` compara com o resultado real. Até 30/11/2026: 13 jogos conferidos, 7 acertos (esperado pelo próprio modelo: 8,8). Com essa amostra, ±13 pontos de oscilação são normais; a avaliação ao vivo ganha peso com o acúmulo diário até a apresentação.
+`iknowball prever` grava as previsões em `data/previsoes.csv` **antes** dos jogos, e o horário do commit no GitHub serve de prova. `iknowball conferir` compara com o resultado real.
+
+![Ao vivo por faixa de confiança](docs/img/ao_vivo.png)
+
+Até 05/12/2026: **28 jogos conferidos, 15 acertos (53,6%)**, Brier 0,270 e log loss 0,741, contra 18,7 vitórias esperadas pelo próprio modelo (~1,5 desvio abaixo). A faixa de 70% ou mais é a que mais destoa: 6 de 11 contra 77% previstos, com zebras como DET 80% x ORL e SAS 81% em MIL.
+
+Leitura: 28 jogos ainda é pouco (oscilação de ±13 pontos é normal), e novembro/dezembro é a fase mais difícil da temporada (~60% no teste, contra 68,5% na média). Mesmo assim, o resultado aponta dois limites reais: o modelo não sabe de **lesões** e o Elo demora a reagir a times que mudaram muito nas férias. Os dois estão em [próximos passos](#limitações-e-próximos-passos).
+
+## Simulação do título
+
+`iknowball titulo` joga o resto da temporada 10 mil vezes (Monte Carlo):
+
+1. **Temporada regular:** cada jogo que falta no calendário oficial (`ScheduleLeagueV2`) é sorteado com a probabilidade da logística, incluindo o back-to-back tirado do calendário.
+2. **Elo quente:** dentro de cada simulação, quem vence sobe de Elo. Assim um time pode embalar ou afundar ao longo dos meses e a incerteza não fica subestimada.
+3. **Play-in** (7º a 10º de cada conferência), **playoffs** em séries de melhor de 7 (formato 2-2-1-1-1, mando para a melhor campanha) e **final**.
+4. A chance de título é a fração das simulações em que o time foi campeão.
+
+![Chance de título](docs/img/titulo.png)
+
+Retrato de 05/12/2026 (899 jogos por simular): SAS 24%, HOU 14%, BOS 12%, DET 11%. PHI tem a melhor campanha do Leste (18-6) mas só 3%: começou a temporada com Elo abaixo da média (1508) e vence apertado (saldo médio de +1,6 por jogo, contra +10,4 do SAS). O Elo dá mais peso a vitórias por muitos pontos, então vencer apertado sobe pouco a nota. A tabela completa (vitórias projetadas, playoffs, final de conferência, final, título) fica em `data/titulo.csv`.
+
+**Simplificações:** desempate por sorteio; a forma recente fica congelada no valor de hoje (só o Elo evolui); playoffs usam o modelo da temporada regular; 2 jogos da NBA Cup sem adversário definido ficam fora.
+
+## Bot no Telegram
+
+```
+Telegram ──> Hermes Agent (LLM + terminal) ──> skill nba-prever ──> uv run iknowball prever --data hoje
+                                            └─> skill nba-titulo ──> uv run iknowball titulo
+```
+
+O [Hermes Agent](https://github.com/NousResearch/hermes-agent) (Nous Research, MIT) é um agente de IA com gateway para Telegram. Ele não calcula nada: lê a pergunta, escolhe uma das duas **skills** do projeto (`hermes/`), roda o comando do `iknowball` no terminal e resume a saída em português. As duas perguntas são separadas de propósito: "quem ganha hoje?" responde só os jogos (favorito, probabilidade, saldo esperado e o porquê); "quem é o favorito ao título?" responde só a simulação.
+
+Exemplo de saída do `prever` que o bot resume:
+
+```
+Jogos de 06/12/2026:
+  PHX @ HOU:  HOU 75%, por ~8 pontos
+      por quê: Elo maior (1652 x 1505); HOU joga em casa
+  LAL @ OKC:  LAL 53%, por ~1 ponto
+      por quê: Elo maior (1614 x 1547); melhor fase (saldo +3.4 x -0.8 nos últimos 10)
+```
+
+O "por quê" vem dos pesos da logística: as duas parcelas que mais empurram a chance para o lado do favorito.
+
+**Instalação** (precisa de uma chave de LLM e de um bot criado no @BotFather):
+
+```bash
+curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash   # instala o Hermes
+hermes setup                      # escolhe o provedor de LLM (OpenRouter, Anthropic, Nous Portal...)
+bash hermes/instalar.sh           # copia as 2 skills para ~/.hermes/skills/nba/ com o caminho deste repo
+hermes skills list                # confere se nba-prever e nba-titulo aparecem
+hermes chat -q "quem ganha hoje?" # testa no terminal antes do Telegram
+```
+
+Em `~/.hermes/.env`, coloque `TELEGRAM_BOT_TOKEN=<token do BotFather>` e `TELEGRAM_ALLOWED_USERS=<seu id numérico, do @userinfobot>` (só quem estiver na lista conversa com o bot). Depois rode `hermes gateway`.
 
 ## Como executar
 
@@ -147,7 +217,7 @@ Requisitos: Python 3.11+ e [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/ifsc-sj-projetos-ia/2026-2-i-know-ball
 cd 2026-2-i-know-ball
 uv sync                      # cria o ambiente e instala tudo (versões travadas no uv.lock)
-uv run pytest                # 7 testes, incluindo os de vazamento
+uv run pytest                # 11 testes, incluindo os de vazamento
 uv run iknowball teste       # reproduz a nota final do README
 uv run jupyter lab notebooks/iknowball.ipynb
 ```
@@ -163,9 +233,12 @@ uv run jupyter lab notebooks/iknowball.ipynb
 | `uv run iknowball treinar` | logística x baselines na validação, com os pesos | não |
 | `uv run iknowball comparar` | logística x gradient boosting e análise de erros | não |
 | `uv run iknowball teste` | nota final no teste 2025-26 | não |
+| `uv run iknowball saldo` | experimento: regressão do saldo x logística | não |
+| `uv run iknowball titulo --sem-atualizar` | simulação do título com os CSVs salvos | não |
 | `uv run iknowball baixar` | baixa tudo de novo da nba_api (~1 min) | sim |
-| `uv run iknowball prever [--data AAAA-MM-DD]` | atualiza a temporada e prevê os jogos do dia (padrão: amanhã) | sim |
+| `uv run iknowball prever [--data hoje\|amanha\|AAAA-MM-DD]` | atualiza a temporada e prevê os jogos do dia, com saldo esperado e motivo (padrão: amanhã) | sim |
 | `uv run iknowball conferir` | compara as previsões guardadas com os resultados | sim |
+| `uv run iknowball titulo` | atualiza jogos e calendário e simula o título (10 mil simulações, ~10 s) | sim |
 
 Os comandos offline usam o snapshot versionado e reproduzem exatamente os números deste README (semente 42). `prever` e `conferir` atualizam `data/jogos.csv` com os jogos novos da temporada atual, o que não altera treino, validação nem teste.
 
@@ -176,19 +249,26 @@ src/iknowball/
   dados.py       coleta (nba_api) e tratamento: 2 linhas por jogo -> mandante x visitante
   features.py    Elo, janelas dos últimos 10 jogos, descanso, tabela do modelo
   modelo.py      divisão temporal, logística, gradient boosting, métricas, calibração, grades
-  previsao.py    calendário do dia, previsão ao vivo, conferência
+  previsao.py    calendário do dia, previsão ao vivo com saldo e motivo, conferência
+  simulacao.py   Monte Carlo do resto da temporada, play-in e playoffs
   cli.py         comandos `uv run iknowball <cmd>`
+hermes/                      skills do Hermes Agent (nba-prever, nba-titulo) e instalar.sh
 notebooks/iknowball.ipynb   passo a passo executável, gera as figuras de docs/img
-tests/                       tratamento dos dados, vazamento do Elo e das janelas, conferência
+tests/                       tratamento dos dados, vazamento, conferência, motivo, simulação
 data/jogos.csv               snapshot dos jogos
+data/calendario.csv          calendário da temporada atual (para a simulação)
 data/previsoes.csv           previsões ao vivo, gravadas antes dos jogos
+data/titulo.csv              última simulação do título
+docs/apresentacao.pdf        slides da apresentação
 RELATORIO.md                 escopo, requisitos e análise ética
 ```
 
 ```
 nba_api ──> data/jogos.csv ──> montar_jogos ──> Elo + janelas ──> logística ──> P(mandante vence)
                                                                         │
-                                   calendário do dia (ScoreboardV3) ────┴──> prever ──> previsoes.csv ──> conferir
+                                   calendário do dia (ScoreboardV3) ────┼──> prever ──> previsoes.csv ──> conferir
+                          calendário da temporada (ScheduleLeagueV2) ───┴──> titulo ──> titulo.csv
+                                                    Telegram ──> Hermes ──> prever / titulo
 ```
 
 ## Limitações e próximos passos
@@ -199,12 +279,13 @@ Discussão completa no [RELATORIO.md](RELATORIO.md#3-análise-ética-e-limitaç�
 - **Playoffs** ficam fora do treino.
 - **Concept drift:** a vantagem de casa e o estilo de jogo mudam com o tempo; o modelo precisa ser re-treinado a cada temporada.
 
+- **Simulação:** desempate por sorteio, forma congelada e playoffs com o modelo da temporada regular.
+
 Próximos passos:
 
-- **Simulação do título** (Monte Carlo): jogar o resto da temporada e os playoffs milhares de vezes com as probabilidades do modelo para estimar a chance de título de cada time.
-- **Bot no Telegram** com o [Hermes Agent](https://github.com/NousResearch/hermes-agent): responder "quem ganha hoje?" chamando `iknowball prever`.
-- Comparar o Brier do modelo com o das **odds das casas** nos jogos ao vivo.
-- Features de **elenco e lesões** (minutos dos titulares disponíveis).
+- **Começo de temporada:** testar, na validação, uma volta maior para a média na virada de temporada ou um K maior nos primeiros jogos, para o Elo reagir mais rápido a times que mudaram nas férias.
+- Comparar o Brier do modelo com o das **odds das casas** nos jogos ao vivo (as casas já precificam lesões).
+- Features de **elenco e lesões** a partir do relatório oficial de lesões da NBA (PDFs desde 2021-22); proposta detalhada no [RELATORIO.md](RELATORIO.md#lesões-e-desfalques).
 
 ## Licença
 

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>I Know Ball: apresentação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --tinta: #0b0b0b;
+  --fraca: #52514e;
+  --grade: #e5e4e0;
+  --laranja: #eb6834;
+  --azul: #2a78d6;
+  --fundo: #ffffff;
+  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --texto: "Literata", Georgia, serif;
+}
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #d9d8d4; }
+body { font-family: var(--texto); color: var(--tinta); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.s {
+  width: 1280px; height: 720px; position: relative; overflow: hidden;
+  padding: 60px 80px 70px; background: var(--fundo);
+  page-break-after: always; break-after: page; margin: 0 auto 24px;
+}
+@media print { .s { margin: 0; } html, body { background: var(--fundo); } }
+.s::after {
+  content: attr(data-n); position: absolute; right: 80px; bottom: 30px;
+  font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--fraca);
+}
+.s::before {
+  content: "I Know Ball"; position: absolute; left: 80px; bottom: 30px;
+  font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--grade);
+}
+.capa::before, .capa::after { content: none; }
+
+h1, h2, .num { font-family: var(--display); font-weight: 800; line-height: .92; margin: 0; letter-spacing: -.005em; }
+h2 { font-size: 68px; margin-bottom: 44px; max-width: 1060px; }
+p, li { font-size: 25px; line-height: 1.5; margin: 0; }
+p + p { margin-top: 14px; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { padding-left: 28px; position: relative; }
+li + li { margin-top: 18px; }
+li::before { content: ""; position: absolute; left: 0; top: .62em; width: 12px; height: 3px; background: var(--laranja); }
+.fraca { color: var(--fraca); }
+.laranja { color: var(--laranja); }
+.azul { color: var(--azul); }
+.pequeno { font-size: 19px; line-height: 1.45; color: var(--fraca); }
+b { font-weight: 600; }
+
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.duas.larga-dir { grid-template-columns: 5fr 7fr; }
+.duas.larga-esq { grid-template-columns: 7fr 5fr; }
+.fig { width: 100%; display: block; }
+
+.num { font-size: 168px; font-weight: 900; }
+.num small { font-size: .45em; font-weight: 700; }
+.rotulo { font-size: 20px; color: var(--fraca); margin-top: 8px; line-height: 1.4; }
+
+table { border-collapse: collapse; width: 100%; font-size: 23px; }
+th { font-weight: 400; color: var(--fraca); text-align: right; padding: 0 0 10px; font-size: 17px; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 14px 0; border-top: 1px solid var(--grade); text-align: right; font-variant-numeric: tabular-nums; }
+tr.destaque td { font-weight: 600; color: var(--laranja); }
+
+/* capa */
+.capa { padding: 0; background: var(--tinta); color: var(--fundo); }
+.capa svg { position: absolute; inset: 0; }
+.capa .titulo { position: absolute; left: 80px; top: 92px; }
+.capa h1 { font-size: 220px; font-weight: 900; color: var(--fundo); line-height: .82; }
+.capa .pergunta { font-family: var(--display); font-weight: 700; font-size: 48px; color: var(--laranja); margin-top: 26px; }
+.capa .rodape { position: absolute; left: 80px; bottom: 56px; font-size: 19px; line-height: 1.55; color: #b9b8b3; }
+
+/* linha do tempo */
+.tempo { display: grid; grid-template-columns: 1.4fr 6fr 1.4fr 1.4fr 1.6fr; gap: 8px; margin-top: 44px; }
+.tempo > div { padding: 18px 14px 20px; border-top: 12px solid var(--grade); }
+.tempo .t { font-family: var(--display); font-weight: 800; font-size: 36px; line-height: 1; white-space: nowrap; }
+.tempo .d { font-size: 18px; color: var(--fraca); margin-top: 8px; line-height: 1.35; }
+.tempo .treino { border-color: var(--fraca); }
+.tempo .val { border-color: var(--azul); }
+.tempo .teste { border-color: var(--laranja); }
+.tempo .vivo { border-top-style: dashed; border-color: var(--tinta); }
+
+/* fluxo do bot */
+.chat { background: #eef1f5; border-radius: 22px; padding: 28px 26px; font-size: 19px; line-height: 1.45; }
+.balao { border-radius: 16px; padding: 12px 16px; max-width: 92%; }
+.balao + .balao { margin-top: 12px; }
+.eu { background: var(--azul); color: #fff; margin-left: auto; width: fit-content; }
+.bot { background: #fff; }
+.bot b { font-weight: 600; }
+.fluxo { display: flex; align-items: center; gap: 0; margin: 4px 0 30px; font-family: var(--display); font-weight: 700; font-size: 25px; }
+.fluxo span { padding: 8px 16px; border: 2px solid var(--tinta); border-radius: 999px; white-space: nowrap; }
+.fluxo i { flex: 1; height: 2px; background: var(--tinta); min-width: 22px; }
+.fluxo .cor { background: var(--laranja); border-color: var(--laranja); color: #fff; }
+
+.passos { counter-reset: p; }
+.passos li { padding-left: 44px; }
+.passos li::before {
+  counter-increment: p; content: counter(p); background: none; width: auto; height: auto; top: -.06em;
+  font-family: var(--display); font-weight: 800; font-size: 30px; color: var(--laranja);
+}
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; margin-top: 10px; }
+.trio .num { font-size: 120px; }
+.nota { border-left: 4px solid var(--laranja); padding: 4px 0 4px 20px; margin-top: 26px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="s capa" data-n="1">
+  <svg viewBox="0 0 1280 720" aria-hidden="true">
+    <g fill="none" stroke="#2a2a28" stroke-width="3">
+      <path d="M1280 70 H1010 A290 290 0 0 0 1010 650 H1280"/>
+      <rect x="1090" y="250" width="190" height="220"/>
+      <path d="M1090 290 A70 70 0 0 0 1090 430"/>
+    </g>
+    <circle cx="1238" cy="360" r="20" fill="none" stroke="#eb6834" stroke-width="4"/>
+  </svg>
+  <div class="titulo">
+    <h1>I Know<br>Ball</h1>
+    <div class="pergunta">quem ganha hoje? e quem leva o título?</div>
+  </div>
+  <div class="rodape">
+    Previsão de jogos da NBA com probabilidade, simulação do título e bot no Telegram<br>
+    Alexandre Villela, Introdução à Ciência de Dados, ADS IFSC São José, 2026.2<br>
+    Prof. Ramon Mayor Martins
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="s" data-n="2">
+  <h2>"Quem ganha hoje?" costuma ser respondido no achismo</h2>
+  <div class="duas larga-esq">
+    <ul>
+      <li>Ou pela odd de uma casa de apostas, que embute a margem dela e não explica o porquê.</li>
+      <li><b>Objetivo:</b> uma probabilidade calculada só com dados públicos de antes do jogo, medida com honestidade.</li>
+      <li><b>Alvo = o vencedor de cada jogo</b>, não o campeão: são mais de 14 mil jogos contra uns 12 campeões no período.</li>
+      <li>O título sai depois, simulando a temporada com as probabilidades dos jogos.</li>
+    </ul>
+    <div>
+      <p class="pequeno" style="margin-bottom:14px">Régua de comparação (acerto)</p>
+      <table>
+        <tr><td>mandante sempre vence</td><td>~55%</td></tr>
+        <tr><td>Elo puro</td><td>~66-69%</td></tr>
+        <tr><td>casas de apostas (teto realista)</td><td>~68-70%</td></tr>
+      </table>
+      <p class="pequeno" style="margin-top:18px">Vencer as casas é improvável. A meta é chegar perto com um modelo aberto e explicável.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="s" data-n="3">
+  <h2>12 temporadas de jogos, e a vantagem de casa encolheu</h2>
+  <div class="duas larga-dir">
+    <div>
+      <p><b>Fonte:</b> stats.nba.com pela biblioteca <i>nba_api</i>, de 2014-15 (era do arremesso de 3) até hoje.</p>
+      <p><b>31.470 linhas</b> (uma por time por jogo) viram <b>14.724 jogos</b> de temporada regular, uma linha mandante x visitante.</p>
+      <p class="pequeno" style="margin-top:20px">Ficam fora os playoffs, os jogos em quadra neutra (México, Paris, NBA Cup) e os jogos em andamento. O snapshot fica versionado no repositório.</p>
+    </div>
+    <div>
+      <img class="fig" src="img/mando.png" alt="Vitórias do mandante por temporada">
+      <p class="pequeno" style="margin-top:8px">58-59% até 2018-19, 54-55% desde 2019-20: <i>concept drift</i>. Por isso a divisão é por tempo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="s" data-n="4">
+  <h2>Elo: uma nota por time que aprende a cada jogo</h2>
+  <div class="duas">
+    <ul>
+      <li>Antes do jogo, a diferença de notas vira chance de vitória.</li>
+      <li>Depois, o vencedor ganha pontos e o perdedor perde. Zebra e lavada mexem mais.</li>
+      <li>Na virada de temporada todos voltam 25% para a média.</li>
+      <li>Resolve a amostra pequena do começo da temporada: um time 3-0 não vira "100%".</li>
+    </ul>
+    <div>
+      <div class="num laranja">100<small> para </small>50</div>
+      <p class="rotulo">Bônus de casa do Elo do FiveThirtyEight (100) ajustado para 50 na validação. O mando de hoje vale menos.</p>
+      <p class="pequeno" style="margin-top:22px">Elo puro na validação: log loss 0,623 para 0,609, acerto 65,4% para 66,1%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="s" data-n="5">
+  <h2>Features: só o que se sabia antes do jogo</h2>
+  <div class="duas larga-esq">
+    <div>
+      <table>
+        <tr><th>feature</th><th>o que é</th></tr>
+        <tr><td><b>dif_elo</b></td><td>Elo do mandante menos o do visitante</td></tr>
+        <tr><td><b>dif_saldo10</b></td><td>diferença de saldo nos últimos 10 jogos</td></tr>
+        <tr><td><b>b2b_m, b2b_v</b></td><td>mandante ou visitante jogou ontem</td></tr>
+      </table>
+      <p class="pequeno" style="margin-top:18px">Testes automáticos garantem que o Elo e as janelas nunca usam o próprio jogo (vazamento).</p>
+    </div>
+    <div>
+      <p>Começaram 8 features. O <b>ablation</b> tirou ataque e defesa por 100 posses e dias de descanso.</p>
+      <div class="nota"><p><b>Redundante não é irrelevante.</b> O saldo já é ataque menos defesa, e o back-to-back já é o descanso que importa. A informação continua no modelo, só não aparece repetida.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="s" data-n="6">
+  <h2>Divisão por tempo, nunca sorteada</h2>
+  <p style="max-width:900px">Na vida real o passado prevê o futuro. Misturar temporadas vazaria informação. O teste foi aberto <b>uma única vez</b>, depois de todas as escolhas.</p>
+  <div class="tempo">
+    <div><div class="t">14-15</div><div class="d">aquecimento do Elo</div></div>
+    <div class="treino"><div class="t">2015-16 a 2023-24</div><div class="d">treino, 10.749 jogos: ajustar os pesos</div></div>
+    <div class="val"><div class="t azul">24-25</div><div class="d">validação: escolher</div></div>
+    <div class="teste"><div class="t laranja">25-26</div><div class="d">teste: nota final</div></div>
+    <div class="vivo"><div class="t">26-27</div><div class="d">ao vivo, previsões antes dos jogos</div></div>
+  </div>
+  <p class="pequeno" style="margin-top:36px; font-size:22px">Escolher parâmetros olhando o teste deixaria a nota otimista. Por isso as escolhas acontecem na validação.</p>
+</section>
+
+<!-- 7 -->
+<section class="s" data-n="7">
+  <h2>Logística contra gradient boosting</h2>
+  <div class="duas larga-esq">
+    <table>
+      <tr><th>validação 2024-25</th><th>acerto</th><th>Brier</th><th>log loss</th></tr>
+      <tr><td>mandante sempre vence</td><td>54,4%</td><td>0,249</td><td>0,690</td></tr>
+      <tr><td>Elo puro</td><td>66,1%</td><td>0,211</td><td>0,609</td></tr>
+      <tr class="destaque"><td>regressão logística, 4 features</td><td>67,0%</td><td>0,209</td><td>0,604</td></tr>
+      <tr><td>gradient boosting, melhor da grade</td><td>67,4%</td><td>0,210</td><td>0,607</td></tr>
+    </table>
+    <div>
+      <p><b>Log loss é a métrica principal:</b> pune caro quem erra com confiança.</p>
+      <p>O GBM acertou 5 jogos a mais em 1.225 (ruído) e foi pior no log loss. A relação Elo para chance já é uma curva em S, o formato da logística.</p>
+      <p class="pequeno" style="margin-top:16px">Escolhida: logística. Mais simples, explicável e calibrada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="s" data-n="8">
+  <h2>Nota final no teste 2025-26</h2>
+  <div class="duas larga-dir">
+    <div>
+      <div class="num laranja">68,5<small>%</small></div>
+      <p class="rotulo">de acerto, log loss 0,596. Mandante sempre: 55,4%.</p>
+      <div class="nota"><p><b>Leitura honesta:</b> o Elo puro empatou (69,2%, log loss 0,596). As features extras ajudaram na validação e não se confirmaram. Não troquei o modelo depois, senão o teste deixaria de ser teste.</p></div>
+    </div>
+    <div style="display:flex; justify-content:center">
+      <img class="fig" src="img/calibracao.png" alt="Calibração no teste" style="width:78%">
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="s" data-n="9">
+  <h2>Onde o modelo erra</h2>
+  <div class="duas larga-dir">
+    <ul>
+      <li><b>Calibrado:</b> quando diz 75%, o favorito vence perto de 75% das vezes.</li>
+      <li><b>Dezembro e janeiro, ~60%:</b> lesões, trocas e rotação que o modelo não vê.</li>
+      <li><b>Março e abril, 79-82%:</b> times eliminados poupam jogadores e o favorito fica claro.</li>
+      <li><b>Back-to-back:</b> o acerto cai de 69,6% para 66,0%.</li>
+    </ul>
+    <img class="fig" src="img/acerto_mes.png" alt="Acerto por mês no teste">
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="s" data-n="10">
+  <h2>Experimento: prever o placar, não só quem vence</h2>
+  <div class="duas">
+    <div>
+      <p>Uma regressão linear prevê o <b>saldo de pontos</b> com as mesmas 4 features. Vira probabilidade com</p>
+      <p style="font-family:var(--display); font-weight:800; font-size:46px; margin:20px 0">P(vitória) = Φ(saldo / 13,2)</p>
+      <p class="pequeno">σ = 13,2 pontos, o desvio do erro no treino.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>validação 2024-25</th><th>resultado</th></tr>
+        <tr><td>erro do saldo, chutando a média</td><td>12,6 pts</td></tr>
+        <tr><td>erro do saldo, regressão</td><td>10,9 pts</td></tr>
+        <tr><td>log loss logística / saldo</td><td>0,604 / 0,604</td></tr>
+        <tr><td>jogar em casa, times iguais</td><td>+2,0 pts</td></tr>
+        <tr><td>jogar no dia seguinte</td><td>-2 pts</td></tr>
+      </table>
+      <p class="pequeno" style="margin-top:16px">Mesma qualidade de probabilidade. A regressão entra só para dizer "por quantos pontos".</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="s" data-n="11">
+  <h2>Ao vivo: 2026-27 está mais difícil</h2>
+  <div class="duas larga-dir">
+    <div>
+      <div class="num">15<small>/28</small></div>
+      <p class="rotulo">acertos (53,6%) contra 18,7 esperados pelo próprio modelo. Previsões gravadas e commitadas antes dos jogos.</p>
+      <p class="pequeno" style="margin-top:20px">Zebras: DET 80% perdeu para ORL, SAS 81% em MIL, CLE 76% para IND. Amostra pequena e começo de temporada, mas a faixa de 70%+ sugere excesso de confiança: lesões e times que mudaram nas férias.</p>
+    </div>
+    <img class="fig" src="img/ao_vivo.png" alt="Ao vivo por faixa de confiança">
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="s" data-n="12">
+  <h2>Chance de título: 10 mil temporadas simuladas</h2>
+  <div class="duas larga-dir">
+    <ol class="passos" style="margin:0; padding:0; list-style:none">
+      <li>Cada um dos 899 jogos que faltam é sorteado com a probabilidade do modelo.</li>
+      <li>Elo quente: quem vence na simulação sobe, então um time pode embalar.</li>
+      <li>Play-in, playoffs em melhor de 7 e final.</li>
+      <li>Título = fração das simulações em que o time foi campeão.</li>
+    </ol>
+    <div>
+      <img class="fig" src="img/titulo.png" alt="Chance de título por time">
+      <p class="pequeno" style="margin-top:6px">PHI é 18-6 e tem só 3%: vence apertado (saldo +1,6 contra +10,4 do SAS).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="s" data-n="13">
+  <h2>No Telegram, em linguagem natural</h2>
+  <div class="duas larga-esq">
+    <div>
+      <div class="fluxo"><span>Telegram</span><i></i><span>Hermes Agent</span><i></i><span class="cor">iknowball</span></div>
+      <ul>
+        <li>O Hermes (Nous Research, MIT) lê a pergunta e escolhe uma de duas <b>skills</b>.</li>
+        <li>"Quem ganha hoje?" roda <i>prever</i>. "Quem é o favorito ao título?" roda <i>titulo</i>. As respostas não se misturam.</li>
+        <li>O LLM só escolhe e resume: os números vêm sempre do modelo.</li>
+        <li>Só usuários autorizados conversam com o bot.</li>
+      </ul>
+    </div>
+    <div class="chat">
+      <div class="balao eu">quem ganha amanhã?</div>
+      <div class="balao bot">
+        <b>HOU 75%</b> contra PHX, por ~8 pontos. Elo maior e joga em casa.<br>
+        <b>NYK 82%</b> contra WAS, por ~11. Elo bem maior.<br>
+        <b>LAL 53%</b> em OKC, por ~1. Melhor fase nos últimos 10.<br>
+        <span class="fraca">... mais 4 jogos. Todos os favoritos vencerem: 6,6%.<br>Não é recomendação de aposta.</span>
+      </div>
+      <p class="pequeno" style="margin-top:12px; font-size:14px">Números reais do <i>prever</i> para 06/12/2026; texto do bot ilustrativo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="s" data-n="14">
+  <h2>Ética e limitações</h2>
+  <div class="duas">
+    <ul>
+      <li><b>Apostas:</b> o projeto não recomenda nem calcula valor contra odds. Com a margem das casas (~4% por jogo), seguir o modelo tem retorno esperado negativo.</li>
+      <li><b>Concept drift:</b> o mando e o estilo de jogo mudam. Re-treinar a cada temporada.</li>
+    </ul>
+    <ul>
+      <li><b>Lesões fora do modelo:</b> boa parte das zebras vem daí.</li>
+      <li><b>Privacidade:</b> os dados são públicos e de times. No bot, as mensagens passam pelo provedor do LLM, por isso ele fica restrito a uma lista de usuários.</li>
+      <li><b>Avaliação:</b> teste usado uma vez, e resultado ao vivo ruim reportado como veio.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="s" data-n="15">
+  <h2>Próximos passos</h2>
+  <div class="trio">
+    <div>
+      <div class="num laranja">lesões</div>
+      <p class="pequeno" style="margin-top:16px">O relatório oficial de lesões da NBA sai em PDF desde 2021-22. Feature: minutos dos jogadores que estão fora.</p>
+    </div>
+    <div>
+      <div class="num">início</div>
+      <p class="pequeno" style="margin-top:16px">Elo reagir mais rápido no começo da temporada: mais volta à média ou K maior nos primeiros jogos.</p>
+    </div>
+    <div>
+      <div class="num azul">odds</div>
+      <p class="pequeno" style="margin-top:16px">Comparar o Brier do modelo com o das casas, que já precificam lesões.</p>
+    </div>
+  </div>
+  <p style="margin-top:90px">Código, dados, notebook e relatório: <b>github.com/ifsc-sj-projetos-ia/2026-2-i-know-ball</b> (licença MIT)</p>
+</section>
+
+</body>
+</html>

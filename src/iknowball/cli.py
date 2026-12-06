@@ -4,7 +4,7 @@ from datetime import date
 
 import pandas as pd
 
-from iknowball import dados, features, modelo, previsao
+from iknowball import dados, features, modelo, previsao, simulacao
 
 
 def cmd_baixar(_args):
@@ -154,8 +154,16 @@ def cmd_grade_elo(_args):
         print(f"{g['mando']:>6} {g['k']:>3} {g['treino']:>8.4f} {g['validacao']:>10.4f}{atual}")
 
 
+def _dia(texto):
+    if texto in (None, "amanha", "amanhã"):
+        return previsao.amanha()
+    if texto == "hoje":
+        return date.today()
+    return date.fromisoformat(texto)
+
+
 def cmd_prever(args):
-    dia = date.fromisoformat(args.data) if args.data else previsao.amanha()
+    dia = _dia(args.data)
     dados.atualizar()
     prev = previsao.prever_dia(dia)
     if prev.empty:
@@ -167,7 +175,10 @@ def cmd_prever(args):
         cansado = [t for t, b in ((p.mandante, p.b2b_m), (p.visitante, p.b2b_v)) if b]
         nota = f"  (jogou ontem: {', '.join(cansado)})" if cansado else ""
         nota += "  (quadra neutra)" if p.neutro else ""
-        print(f"  {p.visitante} @ {p.mandante}:  {p.favorito} {p.prob_favorito:.0%}{nota}")
+        pontos = max(1, round(abs(p.saldo_m)))
+        print(f"  {p.visitante} @ {p.mandante}:  {p.favorito} {p.prob_favorito:.0%}, "
+              f"por ~{pontos} ponto{'s' if pontos > 1 else ''}{nota}")
+        print(f"      por quê: {p.motivo}")
 
     print(f"\nVitórias esperadas dos favoritos: {prev['prob_favorito'].sum():.1f} de {len(prev)}")
     print(f"Chance de TODOS os favoritos vencerem: {previsao.todos_favoritos(prev):.1%}")
@@ -196,6 +207,41 @@ def cmd_conferir(args):
     print("Referência no teste 2025-26: acerto 68,5%, log loss 0,596. Com poucos jogos o número ainda balança muito.")
 
 
+def cmd_saldo(_args):
+    # Experimento: prever o saldo de pontos (regressão) em vez de só vence/perde, e converter em probabilidade.
+    partes = modelo.dividir(features.montar_tabela(dados.carregar_jogos()))
+    treino, val = partes["treino"], partes["validacao"]
+    reg_saldo, sigma = modelo.treinar_saldo(treino)
+    saldo_prev = reg_saldo.predict(val[features.COLUNAS_MODELO])
+    erro_media = (val["saldo"] - treino["saldo"].mean()).abs().mean()
+    erro_modelo = (val["saldo"] - saldo_prev).abs().mean()
+    print("Erro médio absoluto do saldo na validação 2024-25:")
+    print(f"  chutar a média do treino ({treino['saldo'].mean():+.1f}): {erro_media:.1f} pontos")
+    print(f"  regressão linear:                 {erro_modelo:.1f} pontos")
+    print(f"  sigma (desvio do erro no treino): {sigma:.1f} pontos -> P(vitória) = Phi(saldo / {sigma:.1f})\n")
+
+    reg = modelo.treinar_logistica(treino)
+    _imprimir_metricas("na validação 2024-25", val["mandante_venceu"], {
+        "logística": reg.predict_proba(val[features.COLUNAS_MODELO])[:, 1],
+        "saldo -> Phi(saldo/sigma)": modelo.prob_do_saldo(saldo_prev, sigma),
+    })
+    print("\nPesos da regressão (pontos de saldo por unidade de cada feature):")
+    print(f"  {'intercepto':<14} {reg_saldo.intercept_:+.2f}  (mando de quadra entre times iguais)")
+    for nome, peso in zip(features.COLUNAS_MODELO, reg_saldo.coef_):
+        print(f"  {nome:<14} {peso:+.3f}")
+
+
+def cmd_titulo(args):
+    tabela, faltam = simulacao.chance_de_titulo(atualizar=not args.sem_atualizar, n=args.simulacoes)
+    print(f"\n{args.simulacoes:,} simulações do resto da temporada ({faltam} jogos) + play-in + playoffs".replace(",", "."))
+    print(f"\n  {'time':<5} {'conf':<6} {'campanha':>8} {'vitórias':>8} {'playoffs':>9} {'final conf':>10} {'final':>6} {'título':>7}")
+    for t in tabela.head(args.top).itertuples():
+        print(f"  {t.time:<5} {t.conferencia:<6} {t.campanha:>8} {t.vitorias_proj:>8.0f} {t.playoffs:>9.0%} "
+              f"{t.final_conf:>10.0%} {t.final:>6.0%} {t.titulo:>7.1%}")
+    print("\nVitórias = média projetada ao fim das 82 rodadas. Final conf = chegar à final da conferência.")
+    print("O modelo não sabe de lesões e trocas; chances de título mudam bastante ao longo da temporada.")
+
+
 def main():
     parser = argparse.ArgumentParser(prog="iknowball", description="Previsão de jogos da NBA")
     sub = parser.add_subparsers(required=True, metavar="comando")
@@ -207,12 +253,18 @@ def main():
     sub.add_parser("comparar", help="logística x gradient boosting e análise de erros na validação").set_defaults(func=cmd_comparar)
     sub.add_parser("teste", help="nota final no teste 2025-26 (rodar uma vez, sem ajustar nada depois)").set_defaults(func=cmd_teste)
     sub.add_parser("grade-elo", help="testa combinações de mando e K do Elo").set_defaults(func=cmd_grade_elo)
+    sub.add_parser("saldo", help="experimento: regressão do saldo de pontos x logística").set_defaults(func=cmd_saldo)
     p = sub.add_parser("prever", help="prevê os jogos de um dia (padrão: amanhã) e guarda a previsão")
-    p.add_argument("--data", help="AAAA-MM-DD")
+    p.add_argument("--data", help="hoje, amanha ou AAAA-MM-DD")
     p.set_defaults(func=cmd_prever)
     c = sub.add_parser("conferir", help="compara as previsões guardadas com os resultados reais")
     c.add_argument("--sem-atualizar", action="store_true", help="não baixa os jogos de novo")
     c.set_defaults(func=cmd_conferir)
+    t = sub.add_parser("titulo", help="simula o resto da temporada e os playoffs: chance de título de cada time")
+    t.add_argument("--simulacoes", type=int, default=simulacao.SIMULACOES)
+    t.add_argument("--top", type=int, default=16, help="quantos times mostrar")
+    t.add_argument("--sem-atualizar", action="store_true", help="usa os CSVs salvos (offline)")
+    t.set_defaults(func=cmd_titulo)
     args = parser.parse_args()
     args.func(args)
 

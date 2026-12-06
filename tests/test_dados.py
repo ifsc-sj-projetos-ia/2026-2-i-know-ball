@@ -81,3 +81,61 @@ def test_calibracao_olha_pelo_lado_do_favorito():
     # 0,3 para o mandante = 70% para o visitante; o visitante venceu (y=0), então o favorito acertou.
     faixas = calibracao([0, 1], [0.3, 0.75])
     assert faixas[2] == {"faixa": "70%-80%", "jogos": 2, "previsto": 0.725, "real": 1.0}
+
+
+def _tabela_sintetica(n=400, semente=0):
+    import numpy as np
+    rng = np.random.default_rng(semente)
+    tab = pd.DataFrame({"dif_elo": rng.normal(0, 100, n), "b2b_m": rng.integers(0, 2, n),
+                        "b2b_v": rng.integers(0, 2, n), "dif_saldo10": rng.normal(0, 5, n)})
+    tab["saldo"] = 2 + 0.04 * tab["dif_elo"] + rng.normal(0, 12, n)
+    tab["mandante_venceu"] = (tab["saldo"] > 0).astype(int)
+    return tab
+
+
+def test_pesos_brutos_reproduzem_a_logistica():
+    import numpy as np
+    from iknowball.features import COLUNAS_MODELO
+    from iknowball.modelo import pesos_brutos, treinar_logistica
+    tab = _tabela_sintetica()
+    reg = treinar_logistica(tab)
+    base, pesos = pesos_brutos(reg)
+    z = base + sum(pesos[c] * tab[c] for c in COLUNAS_MODELO)
+    assert np.allclose(1 / (1 + np.exp(-z)), reg.predict_proba(tab[COLUNAS_MODELO])[:, 1])
+
+
+def test_motivo_fala_do_lado_do_favorito():
+    from iknowball.modelo import treinar_logistica
+    from iknowball.previsao import motivo
+    reg = treinar_logistica(_tabela_sintetica())
+    jogo = {"mandante": "WAS", "visitante": "BOS", "favorito": "BOS", "neutro": False,
+            "dif_elo": -200, "elo_m": 1350, "elo_v": 1550, "b2b_m": 1, "b2b_v": 0,
+            "dif_saldo10": -8, "saldo10_m": -5, "saldo10_v": 3}
+    texto = motivo(jogo, reg)
+    assert texto.startswith("Elo maior (1550 x 1350)")
+    assert "WAS joga em casa" not in texto  # mando ajuda o rival, não entra como motivo do favorito
+
+
+def test_restantes_tira_jogados_e_marca_back_to_back():
+    from iknowball.simulacao import restantes
+    cal = pd.DataFrame({"id_jogo": ["1", "2", "3"], "data": ["2026-12-01", "2026-12-02", "2026-12-02"],
+                        "mandante": ["BOS", "LAL", "MIA"], "visitante": ["NYK", "BOS", "DEN"]})
+    bruto = pd.DataFrame({"GAME_ID": ["1", "1"]})
+    falta = restantes(cal, bruto)
+    assert falta["id_jogo"].tolist() == ["2", "3"]
+    assert falta[["b2b_m", "b2b_v"]].values.tolist() == [[0, 1], [0, 0]]  # BOS jogou dia 1
+
+
+def test_simulacao_tem_um_campeao_e_16_vagas():
+    import numpy as np
+    from iknowball.modelo import treinar_logistica
+    from iknowball.simulacao import TIMES, simular
+    reg = treinar_logistica(_tabela_sintetica())
+    elo = {t: 1500 + 10 * i for i, t in enumerate(TIMES)}
+    forma = {t: 0.0 for t in TIMES}
+    vit, der = np.full(30, 10), np.full(30, 10)
+    falta = pd.DataFrame({"mandante": ["BOS"], "visitante": ["LAL"], "b2b_m": [0], "b2b_v": [0]})
+    tab = simular(reg, elo, forma, vit, der, falta, n=500)
+    assert np.isclose(tab["titulo"].sum(), 1) and np.isclose(tab["final"].sum(), 2)
+    assert np.isclose(tab["final_conf"].sum(), 4) and np.isclose(tab["playoffs"].sum(), 16)
+    assert tab.iloc[0]["time"] in TIMES[-3:]  # os 3 maiores Elos do exemplo (SAC, SAS, UTA)

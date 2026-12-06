@@ -1,7 +1,8 @@
 """Divisão temporal, treino e avaliação dos modelos."""
 import numpy as np
+from scipy.special import ndtr
 from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.metrics import accuracy_score, brier_score_loss, log_loss
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -118,3 +119,23 @@ def avaliar(y, prob):
 def coeficientes(modelo):
     reg = modelo[-1]
     return dict(intercepto=reg.intercept_[0], **dict(zip(modelo.feature_names_in_, reg.coef_[0])))
+
+
+def pesos_brutos(modelo):
+    """Desfaz a padronização: z = base + soma(peso * valor). base = jogo neutro (Elo igual, ninguém cansado, mesma forma)."""
+    scaler, reg = modelo[0], modelo[-1]
+    pesos = reg.coef_[0] / scaler.scale_
+    base = reg.intercept_[0] - (pesos * scaler.mean_).sum()
+    return base, dict(zip(modelo.feature_names_in_, pesos))
+
+
+def treinar_saldo(treino, colunas=COLUNAS_MODELO):
+    """Regressão linear do saldo (pontos do mandante - visitante) com as mesmas features da logística.
+    sigma = desvio do erro no treino: liga saldo e probabilidade por P(vitória) = Phi(saldo / sigma)."""
+    reg = LinearRegression().fit(treino[colunas], treino["saldo"])
+    sigma = (treino["saldo"] - reg.predict(treino[colunas])).std()
+    return reg, sigma
+
+
+def prob_do_saldo(saldo, sigma):
+    return ndtr(np.asarray(saldo) / sigma)  # ndtr = Phi, a acumulada da normal
