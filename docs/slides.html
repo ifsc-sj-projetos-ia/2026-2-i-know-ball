@@ -80,7 +80,7 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
 
 /* capa */
 .capa { padding: 0; background: var(--noite); color: var(--fundo); }
-.capa .foto { position: absolute; right: 0; top: 0; width: 470px; height: 720px; object-fit: cover; object-position: 50% 30%; }
+.capa .foto { position: absolute; right: 0; top: 0; width: 470px; height: 720px; object-fit: cover; object-position: 50% 50%; }
 .capa .fade { position: absolute; right: 0; top: 0; width: 470px; height: 720px;
   background: linear-gradient(to right, var(--noite) 0%, rgba(14,34,64,.55) 22%, rgba(14,34,64,0) 55%); }
 .capa .faixa { position: absolute; right: 470px; top: 0; width: 10px; height: 720px; background: var(--ouro); }
@@ -93,6 +93,12 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
 .fim { display: flex; gap: 28px; margin-top: 4px; height: 380px; }
 .fim figure { margin: 0; flex: 1; position: relative; overflow: hidden; border-top: 8px solid var(--ouro); }
 .fim img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qr { background: #fff; border-top: 8px solid var(--ouro); padding: 16px 16px 12px; display: flex; flex-direction: column; align-items: center; }
+.qr img { width: 100%; display: block; image-rendering: pixelated; }
+.qr span { font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--noite); margin-top: 10px; line-height: 1; }
+.qr small { font-size: 12.5px; color: var(--fraca); margin-top: 4px; text-align: center; }
+.repo { display: flex; align-items: center; gap: 36px; margin-top: 46px; }
+.repo .qr { width: 190px; flex: none; }
 .fim figcaption { position: absolute; left: 12px; bottom: 10px; font-size: 13px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 
 /* linha do tempo */
@@ -132,10 +138,9 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
 
 <!-- 1 -->
 <section class="s capa" data-n="1">
-  <img class="foto" src="img/fotos/jokic_free_throw.jpg" alt="Nikola Jokić no lance livre">
+  <img class="foto" src="img/fotos/capa.jpg" alt="Foto da capa">
   <div class="fade"></div>
   <div class="faixa"></div>
-  <span class="credito" style="right:16px; bottom:12px">Foto: All-Pro Reels, CC BY-SA 2.0, Wikimedia Commons</span>
   <div class="titulo">
     <h1>I Know<br>Ball</h1>
     <div class="pergunta">Quem ganha hoje? E quem leva o título?</div>
@@ -196,9 +201,10 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
       <li>Resolve a amostra pequena do começo da temporada: um time 3-0 não vira "100%".</li>
     </ul>
     <div>
-      <div class="num laranja">100<small> para </small>50</div>
+      <div class="num laranja" style="font-size:140px">100<small> para </small>50</div>
       <p class="rotulo">Bônus de casa do Elo do FiveThirtyEight (100) ajustado para 50 na validação. O mando de hoje vale menos.</p>
       <p class="pequeno" style="margin-top:22px">Elo puro na validação: log loss 0,623 para 0,609, acerto 65,4% para 66,1%.</p>
+      <p class="pequeno" style="margin-top:14px; border-top: 1px solid var(--grade); padding-top: 12px; font-size:17px">Fórmula: FiveThirtyEight, "How We Calculate NBA Elo Ratings" (2015). Só o método veio de lá: os dados e o cálculo são nossos. Já tínhamos os placares, então usamos um método validado em vez de inventar um.</p>
     </div>
   </div>
 </section>
@@ -426,7 +432,13 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
       <p class="pequeno" style="margin-top:16px">Comparar o Brier do modelo com o das casas, que já precificam lesões.</p>
     </div>
   </div>
-  <p style="margin-top:90px">Código, dados, notebook e relatório: <b>github.com/ifsc-sj-projetos-ia/2026-2-i-know-ball</b> (licença MIT)</p>
+  <div class="repo">
+    <div class="qr"><img src="img/qr_github.svg" alt="QR code do repositório no GitHub"><span>GitHub</span></div>
+    <div>
+      <p>Código, dados, notebook e relatório, tudo aberto (licença MIT).</p>
+      <p class="pequeno" style="margin-top:10px">github.com/ifsc-sj-projetos-ia/2026-2-i-know-ball</p>
+    </div>
+  </div>
 </section>
 
 <!-- 18 -->
@@ -437,12 +449,17 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
       <img src="img/fotos/jokic_murray_parade.jpg" alt="Jokić e Murray com o troféu no desfile do título de 2023" style="object-position: 50% 40%">
       <figcaption>Desfile do título de 2023 em Denver. Foto: Pbritti, CC BY-SA 4.0, Wikimedia Commons</figcaption>
     </figure>
-    <figure>
-      <img src="img/fotos/jokic_filha.jpg" alt="Jokić com a filha" onerror="this.parentElement.remove()">
-      <figcaption>Jokić e a filha</figcaption>
+    <figure style="flex: 0 0 303px">
+      <img src="img/fotos/jokic_filha.jpg" alt="Jokić com a filha no desfile do título" onerror="this.parentElement.remove()">
     </figure>
+    <div class="qr" style="flex: 0 0 214px; justify-content: center">
+      <img src="img/qr_linkedin.svg" alt="QR code do LinkedIn do Alexandre">
+      <span>LinkedIn</span>
+      <small>Alexandre Villela<br>linkedin.com/in/alexandre-pereira-villela</small>
+    </div>
   </div>
   <p style="margin-top:20px; color:#c9d1e3">Pergunte ao bot no Telegram: <b style="color:var(--ouro)">@PreditorAINBABot</b></p>
+  <p class="pequeno" style="margin-top:6px; color:#8f9bb8; font-size:13px">Jokić e a filha no desfile do título de 2023. Fonte: instagram.com/p/Cth8_Jyv9q1</p>
 </section>
 
 </body>

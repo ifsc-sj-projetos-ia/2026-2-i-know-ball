@@ -1,7 +1,8 @@
 """Features calculadas só com o que se sabe ANTES de cada jogo (sem vazamento)."""
 import pandas as pd
 
-# Elo de NBA do FiveThirtyEight, com o mando ajustado pela grade (cmd grade-elo).
+# Fórmula do Elo de NBA do FiveThirtyEight (https://fivethirtyeight.com/features/how-we-calculate-nba-elo-ratings/),
+# aplicada aos nossos dados, com o mando ajustado pela grade (cmd grade-elo).
 ELO_INICIAL = 1500
 ELO_K = 20  # quanto um jogo mexe na nota
 ELO_MANDO = 50  # bônus do mandante (~57% entre iguais). O 538 usava 100 (64%), alto para a NBA de hoje (ver `grade-elo`)

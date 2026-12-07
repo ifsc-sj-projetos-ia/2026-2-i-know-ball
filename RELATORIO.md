@@ -9,7 +9,7 @@ Projeto final de Introdução à Ciência de Dados (ADS, IFSC São José, 2026.2
 **Dentro do escopo**
 
 - Coleta e tratamento dos jogos de 2014-15 em diante (`stats.nba.com`, via `nba_api`).
-- Features sem vazamento: Elo, forma nos últimos 10 jogos, back-to-back.
+- Features sem vazamento: Elo, forma nos últimos 10 jogos, back-to-back. O Elo é calculado por nós a partir dos placares, com a fórmula publicada pelo FiveThirtyEight ([How We Calculate NBA Elo Ratings](https://fivethirtyeight.com/features/how-we-calculate-nba-elo-ratings/)): um método já validado aplicado aos nossos dados.
 - Classificação binária com probabilidade (regressão logística), comparada com dois baselines e com um modelo alternativo (gradient boosting).
 - Avaliação em divisão temporal, com teste usado uma única vez, e validação ao vivo na temporada 2026-27.
 - Previsão dos jogos de um dia (probabilidade, saldo esperado e motivo) e conferência posterior, por linha de comando.
