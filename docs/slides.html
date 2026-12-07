@@ -8,11 +8,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
 :root {
-  --tinta: #0b0b0b;
-  --fraca: #52514e;
-  --grade: #e5e4e0;
-  --laranja: #eb6834;
-  --azul: #2a78d6;
+  /* Denver Nuggets: Midnight Blue, Sunshine Yellow, Flatirons Red, Skyline Blue */
+  --noite: #0E2240;
+  --ouro: #FEC524;
+  --vermelho: #8B2131;
+  --ceu: #1D428A;
+  --tinta: #0E2240;
+  --fraca: #5b6478;
+  --grade: #e3e6ec;
+  --laranja: #8B2131;
+  --azul: #1D428A;
   --fundo: #ffffff;
   --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
   --texto: "Literata", Georgia, serif;
@@ -23,7 +28,8 @@ html, body { margin: 0; background: #d9d8d4; }
 body { font-family: var(--texto); color: var(--tinta); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .s {
   width: 1280px; height: 720px; position: relative; overflow: hidden;
-  padding: 60px 80px 70px; background: var(--fundo);
+  padding: 62px 80px 70px;
+  background: linear-gradient(to bottom, var(--noite) 0 14px, var(--ouro) 14px 20px, var(--fundo) 20px);
   page-break-after: always; break-after: page; margin: 0 auto 24px;
 }
 @media print { .s { margin: 0; } html, body { background: var(--fundo); } }
@@ -35,16 +41,22 @@ body { font-family: var(--texto); color: var(--tinta); -webkit-print-color-adjus
   content: "I Know Ball"; position: absolute; left: 80px; bottom: 30px;
   font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--grade);
 }
+.escuro { background: var(--noite); color: #fff; }
+.escuro h2 { color: var(--ouro); }
+.escuro h2::after { background: #fff; }
+.escuro::before { color: #2a3a5c; }
+.escuro::after { color: #8f9bb8; }
 .capa::before, .capa::after { content: none; }
 
 h1, h2, .num { font-family: var(--display); font-weight: 800; line-height: .92; margin: 0; letter-spacing: -.005em; }
-h2 { font-size: 68px; margin-bottom: 44px; max-width: 1060px; }
+h2 { font-size: 66px; margin-bottom: 34px; max-width: 1060px; color: var(--noite); }
+h2::after { content: ""; display: block; width: 88px; height: 7px; background: var(--ouro); margin-top: 14px; }
 p, li { font-size: 25px; line-height: 1.5; margin: 0; }
 p + p { margin-top: 14px; }
 ul { margin: 0; padding: 0; list-style: none; }
 li { padding-left: 28px; position: relative; }
 li + li { margin-top: 18px; }
-li::before { content: ""; position: absolute; left: 0; top: .62em; width: 12px; height: 3px; background: var(--laranja); }
+li::before { content: ""; position: absolute; left: 0; top: .5em; width: 10px; height: 10px; background: var(--ouro); border: 2px solid var(--noite); border-radius: 50%; }
 .fraca { color: var(--fraca); }
 .laranja { color: var(--laranja); }
 .azul { color: var(--azul); }
@@ -67,12 +79,21 @@ td { padding: 14px 0; border-top: 1px solid var(--grade); text-align: right; fon
 tr.destaque td { font-weight: 600; color: var(--laranja); }
 
 /* capa */
-.capa { padding: 0; background: var(--tinta); color: var(--fundo); }
+.capa { padding: 0; background: var(--noite); color: var(--fundo); }
+.capa .foto { position: absolute; right: 0; top: 0; width: 470px; height: 720px; object-fit: cover; object-position: 50% 30%; }
+.capa .fade { position: absolute; right: 0; top: 0; width: 470px; height: 720px;
+  background: linear-gradient(to right, var(--noite) 0%, rgba(14,34,64,.55) 22%, rgba(14,34,64,0) 55%); }
+.capa .faixa { position: absolute; right: 470px; top: 0; width: 10px; height: 720px; background: var(--ouro); }
+.credito { position: absolute; font-size: 12px; color: #c9d1e3; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
 .capa svg { position: absolute; inset: 0; }
-.capa .titulo { position: absolute; left: 80px; top: 92px; }
-.capa h1 { font-size: 220px; font-weight: 900; color: var(--fundo); line-height: .82; }
-.capa .pergunta { font-family: var(--display); font-weight: 700; font-size: 48px; color: var(--laranja); margin-top: 26px; }
-.capa .rodape { position: absolute; left: 80px; bottom: 56px; font-size: 19px; line-height: 1.55; color: #b9b8b3; }
+.capa .titulo { position: absolute; left: 80px; top: 64px; }
+.capa h1 { font-size: 204px; font-weight: 900; color: var(--ouro); line-height: .82; }
+.capa .pergunta { font-family: var(--display); font-weight: 700; font-size: 46px; color: #fff; margin-top: 26px; }
+.capa .rodape { position: absolute; left: 80px; bottom: 44px; font-size: 17px; line-height: 1.55; color: #b9c2d6; max-width: 700px; }
+.fim { display: flex; gap: 28px; margin-top: 4px; height: 380px; }
+.fim figure { margin: 0; flex: 1; position: relative; overflow: hidden; border-top: 8px solid var(--ouro); }
+.fim img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fim figcaption { position: absolute; left: 12px; bottom: 10px; font-size: 13px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 
 /* linha do tempo */
 .tempo { display: grid; grid-template-columns: 1.4fr 6fr 1.4fr 1.4fr 1.6fr; gap: 8px; margin-top: 44px; }
@@ -81,7 +102,7 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
 .tempo .d { font-size: 18px; color: var(--fraca); margin-top: 8px; line-height: 1.35; }
 .tempo .treino { border-color: var(--fraca); }
 .tempo .val { border-color: var(--azul); }
-.tempo .teste { border-color: var(--laranja); }
+.tempo .teste { border-color: var(--vermelho); }
 .tempo .vivo { border-top-style: dashed; border-color: var(--tinta); }
 
 /* fluxo do bot */
@@ -94,34 +115,30 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
 .fluxo { display: flex; align-items: center; gap: 0; margin: 4px 0 30px; font-family: var(--display); font-weight: 700; font-size: 25px; }
 .fluxo span { padding: 8px 16px; border: 2px solid var(--tinta); border-radius: 999px; white-space: nowrap; }
 .fluxo i { flex: 1; height: 2px; background: var(--tinta); min-width: 22px; }
-.fluxo .cor { background: var(--laranja); border-color: var(--laranja); color: #fff; }
+.fluxo .cor { background: var(--ouro); border-color: var(--noite); color: var(--noite); }
 
 .passos { counter-reset: p; }
 .passos li { padding-left: 44px; }
 .passos li::before {
-  counter-increment: p; content: counter(p); background: none; width: auto; height: auto; top: -.06em;
+  counter-increment: p; content: counter(p); background: none; border: none; border-radius: 0; width: auto; height: auto; top: -.06em;
   font-family: var(--display); font-weight: 800; font-size: 30px; color: var(--laranja);
 }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; margin-top: 10px; }
 .trio .num { font-size: 120px; }
-.nota { border-left: 4px solid var(--laranja); padding: 4px 0 4px 20px; margin-top: 26px; }
+.nota { border-left: 6px solid var(--ouro); padding: 4px 0 4px 20px; margin-top: 26px; }
 </style>
 </head>
 <body>
 
 <!-- 1 -->
 <section class="s capa" data-n="1">
-  <svg viewBox="0 0 1280 720" aria-hidden="true">
-    <g fill="none" stroke="#2a2a28" stroke-width="3">
-      <path d="M1280 70 H1010 A290 290 0 0 0 1010 650 H1280"/>
-      <rect x="1090" y="250" width="190" height="220"/>
-      <path d="M1090 290 A70 70 0 0 0 1090 430"/>
-    </g>
-    <circle cx="1238" cy="360" r="20" fill="none" stroke="#eb6834" stroke-width="4"/>
-  </svg>
+  <img class="foto" src="img/fotos/jokic_free_throw.jpg" alt="Nikola Jokić no lance livre">
+  <div class="fade"></div>
+  <div class="faixa"></div>
+  <span class="credito" style="right:16px; bottom:12px">Foto: All-Pro Reels, CC BY-SA 2.0, Wikimedia Commons</span>
   <div class="titulo">
     <h1>I Know<br>Ball</h1>
-    <div class="pergunta">quem ganha hoje? e quem leva o título?</div>
+    <div class="pergunta">Quem ganha hoje? E quem leva o título?</div>
   </div>
   <div class="rodape">
     Previsão de jogos da NBA com probabilidade, simulação do título e bot no Telegram<br>
@@ -162,7 +179,7 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
       <p class="pequeno" style="margin-top:20px">Ficam fora os playoffs, os jogos em quadra neutra (México, Paris, NBA Cup) e os jogos em andamento. O snapshot fica versionado no repositório.</p>
     </div>
     <div>
-      <img class="fig" src="img/mando.png" alt="Vitórias do mandante por temporada">
+      <img class="fig" src="img/nuggets/mando.png" alt="Vitórias do mandante por temporada">
       <p class="pequeno" style="margin-top:8px">58-59% até 2018-19, 54-55% desde 2019-20: <i>concept drift</i>. Por isso a divisão é por tempo.</p>
     </div>
   </div>
@@ -249,7 +266,7 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
       <div class="nota"><p><b>Leitura honesta:</b> o Elo puro empatou (69,2%, log loss 0,596). As features extras ajudaram na validação e não se confirmaram. Não troquei o modelo depois, senão o teste deixaria de ser teste.</p></div>
     </div>
     <div style="display:flex; justify-content:center">
-      <img class="fig" src="img/calibracao.png" alt="Calibração no teste" style="width:78%">
+      <img class="fig" src="img/nuggets/calibracao.png" alt="Calibração no teste" style="width:78%">
     </div>
   </div>
 </section>
@@ -264,7 +281,7 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
       <li><b>Março e abril, 79-82%:</b> times eliminados poupam jogadores e o favorito fica claro.</li>
       <li><b>Back-to-back:</b> o acerto cai de 69,6% para 66,0%.</li>
     </ul>
-    <img class="fig" src="img/acerto_mes.png" alt="Acerto por mês no teste">
+    <img class="fig" src="img/nuggets/acerto_mes.png" alt="Acerto por mês no teste">
   </div>
 </section>
 
@@ -296,11 +313,11 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
   <h2>Ao vivo: 2026-27 está mais difícil</h2>
   <div class="duas larga-dir">
     <div>
-      <div class="num">15<small>/28</small></div>
-      <p class="rotulo">acertos (53,6%) contra 18,7 esperados pelo próprio modelo. Previsões gravadas e commitadas antes dos jogos.</p>
+      <div class="num">15<small>/29</small></div>
+      <p class="rotulo">acertos (51,7%) contra 19,4 esperados pelo próprio modelo. Previsões gravadas e commitadas antes dos jogos.</p>
       <p class="pequeno" style="margin-top:20px">Zebras: DET 80% perdeu para ORL, SAS 81% em MIL, CLE 76% para IND. Amostra pequena e começo de temporada, mas a faixa de 70%+ sugere excesso de confiança: lesões e times que mudaram nas férias.</p>
     </div>
-    <img class="fig" src="img/ao_vivo.png" alt="Ao vivo por faixa de confiança">
+    <img class="fig" src="img/nuggets/ao_vivo.png" alt="Ao vivo por faixa de confiança">
   </div>
 </section>
 
@@ -309,14 +326,14 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
   <h2>Chance de título: 10 mil temporadas simuladas</h2>
   <div class="duas larga-dir">
     <ol class="passos" style="margin:0; padding:0; list-style:none">
-      <li>Cada um dos 899 jogos que faltam é sorteado com a probabilidade do modelo.</li>
+      <li>Cada um dos 901 jogos que faltam é sorteado com a probabilidade do modelo.</li>
       <li>Elo quente: quem vence na simulação sobe, então um time pode embalar.</li>
       <li>Play-in, playoffs em melhor de 7 e final.</li>
       <li>Título = fração das simulações em que o time foi campeão.</li>
     </ol>
     <div>
-      <img class="fig" src="img/titulo.png" alt="Chance de título por time">
-      <p class="pequeno" style="margin-top:6px">PHI é 18-6 e tem só 3%: vence apertado (saldo +1,6 contra +10,4 do SAS).</p>
+      <img class="fig" src="img/nuggets/titulo.png" alt="Chance de título por time">
+      <p class="pequeno" style="margin-top:6px">PHI é 18-6 e tem só 2%: vence apertado (saldo +1,6 contra +10,4 do SAS).</p>
     </div>
   </div>
 </section>
@@ -349,6 +366,18 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
 
 <!-- 14 -->
 <section class="s" data-n="14">
+  <h2>Demo ao vivo</h2>
+  <ol class="passos" style="margin:0; padding:0; list-style:none; max-width:1050px">
+    <li><b>Terminal:</b> <i>uv run iknowball prever --data hoje</i>. Baixa os jogos da noite, retreina e prevê os jogos de hoje com chance, saldo e motivo.</li>
+    <li><b>Terminal:</b> <i>uv run iknowball conferir</i>. Compara as previsões gravadas antes dos jogos com o resultado real.</li>
+    <li><b>Terminal:</b> <i>uv run iknowball titulo</i>. 10 mil temporadas simuladas em uns 10 segundos.</li>
+    <li><b>Telegram:</b> "quem ganha hoje?" e "quem é o favorito ao título?" para o @PreditorAINBABot.</li>
+  </ol>
+  <p class="pequeno" style="margin-top:34px">Se a internet falhar: <i>uv run iknowball titulo --sem-atualizar</i> e o notebook rodam com os dados salvos no repositório.</p>
+</section>
+
+<!-- 15 -->
+<section class="s" data-n="15">
   <h2>Ética e limitações</h2>
   <div class="duas">
     <ul>
@@ -363,8 +392,25 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
   </div>
 </section>
 
-<!-- 15 -->
-<section class="s" data-n="15">
+<!-- 16 -->
+<section class="s" data-n="16">
+  <h2>Lições aprendidas</h2>
+  <div class="duas">
+    <ul>
+      <li><b>O simples venceu:</b> gradient boosting não superou a logística, e o Elo puro empatou no teste. Quase toda a informação está no Elo.</li>
+      <li><b>Ajustar o Elo melhorou o baseline, não o modelo:</b> a logística já corrigia o mando sozinha.</li>
+      <li><b>Redundante não é irrelevante:</b> tirar uma feature repetida não muda nada, mas a informação continua importante.</li>
+    </ul>
+    <ul>
+      <li><b>Nota honesta exige disciplina:</b> divisão por tempo, escolhas na validação e teste aberto uma vez.</li>
+      <li><b>O mundo real é mais difícil que o teste:</b> 68,5% no teste, 51,7% ao vivo. Começo de temporada e lesões pesam.</li>
+      <li><b>No bot, o LLM não calcula:</b> ele só escolhe o comando e resume. Os números vêm sempre do modelo.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="s" data-n="17">
   <h2>Próximos passos</h2>
   <div class="trio">
     <div>
@@ -381,6 +427,22 @@ tr.destaque td { font-weight: 600; color: var(--laranja); }
     </div>
   </div>
   <p style="margin-top:90px">Código, dados, notebook e relatório: <b>github.com/ifsc-sj-projetos-ia/2026-2-i-know-ball</b> (licença MIT)</p>
+</section>
+
+<!-- 18 -->
+<section class="s escuro" data-n="18">
+  <h2>Obrigado!</h2>
+  <div class="fim">
+    <figure>
+      <img src="img/fotos/jokic_murray_parade.jpg" alt="Jokić e Murray com o troféu no desfile do título de 2023" style="object-position: 50% 40%">
+      <figcaption>Desfile do título de 2023 em Denver. Foto: Pbritti, CC BY-SA 4.0, Wikimedia Commons</figcaption>
+    </figure>
+    <figure>
+      <img src="img/fotos/jokic_filha.jpg" alt="Jokić com a filha" onerror="this.parentElement.remove()">
+      <figcaption>Jokić e a filha</figcaption>
+    </figure>
+  </div>
+  <p style="margin-top:20px; color:#c9d1e3">Pergunte ao bot no Telegram: <b style="color:var(--ouro)">@PreditorAINBABot</b></p>
 </section>
 
 </body>

@@ -191,6 +191,8 @@ Jogos de 06/12/2026:
 
 O "por quê" vem dos pesos da logística: as duas parcelas que mais empurram a chance para o lado do favorito.
 
+**LLM usado na demo:** `nvidia/nemotron-3-ultra-550b-a55b:free` via [OpenRouter](https://openrouter.ai) (gratuito, com limite de requisições). Alternativa paga e barata: `anthropic/claude-haiku-5.5` (menos de US$ 0,01 por pergunta). Trocar: `hermes config set model.default <modelo> && hermes gateway restart`.
+
 **Instalação** (precisa de uma chave de LLM e de um bot criado no @BotFather):
 
 ```bash

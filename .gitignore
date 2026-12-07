@@ -2,3 +2,6 @@
 __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
+
+# foto pessoal usada só na apresentação local (sem licença aberta)
+docs/img/fotos/jokic_filha.jpg
